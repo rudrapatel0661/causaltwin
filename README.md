@@ -6,7 +6,7 @@ Most factory AI says *"high chance of failure."* CausalTwin aims to say *"Lower 
 
 It is a **causal digital twin**: it learns cause-and-effect links from sensor and event data, simulates what-if interventions, and recommends the smallest change that prevents a failure, with a confidence score.
 
-> **Status: Day 3 of 6.** The simulator, data loader, causal discovery, dynamic graph and what-if engine are done. The recommender, confidence layer and dashboard are in progress.
+> **Status: Day 4 of 6.** The full causal engine is done: simulator, loader, discovery, dynamic graph, what-if engine, recommender, confidence layer, explanations and the ordinary-ML baseline. The dashboard is next.
 
 ## Who it is for
 Maintenance engineers, process engineers and shift supervisors in small and mid-sized food factories. Plant owners also gain, through less downtime and fewer wasted batches.
@@ -70,7 +70,42 @@ Fan changes are always predicted to do exactly nothing, which is correct.
 **Known limitations (honest):**
 - During bearing wear, the benefit of slowing the conveyor is under-estimated (−6 to −11 pp predicted vs. −16 to −20 pp true).
 - Predicted changes are slightly too small in general.
-- The 80% range reflects only random variation in the future, not uncertainty in the learned model itself. Day 4 adds that.
+- The 80% range in the what-if reflects only random variation in the future. Model uncertainty is covered separately by the confidence layer below.
+
+## Recommending the smallest fix
+`recommend/search.py` tries each controllable setting in both directions, 1% at a time up to its safe limit, and picks the reachable option with the **least effort** (change ÷ safe range). If no single setting reaches the target, it tries **pairs**. If nothing within safe limits is enough, it says so and **diagnoses why**: which direct cause of failure is abnormal, and whether *its* known causes explain it. If they don't, the problem is outside the settings, so it calls for maintenance.
+
+**Verified in the simulator** (unseen week; each recommended action was applied in the simulator to get the true result):
+
+| Moment | CausalTwin says | Predicted after | **True after** |
+|---|---|---|---|
+| Normal running | No action needed | — | — |
+| Heater fault | Lower oven 8% (hidden heater fault detected) | 4.1% | **3.6%** (was 36%) |
+| Dry air | Lower oven 5% | 4.3% | **4.4%** (was 33%) |
+| Worn bearing | Not fixable by settings → **maintenance**; stop-gap: oven −10% + conveyor −15% | 6.7% | **8.6%** (was 38%) |
+
+Full sample explanations: [docs/sample_explanations.md](docs/sample_explanations.md).
+
+## How much to trust it: the confidence layer
+`explain/confidence.py` grades every recommendation High / Medium / Low with three independent checks:
+1. **Edge stability:** discovery is re-run on 20 block-bootstrap "alternative histories" made of real 4-hour blocks. It never compares values across a join between blocks; an early version did, and the joins created a fake fan → core temperature link. The recommendation is only as stable as the **weakest link on its causal path**.
+2. **Effect range:** the equations are refitted on each alternative history, and the what-if is repeated.
+3. **Placebo test:** the recommended setting's timeline is shifted by a random day-plus offset, which breaks its real timing, and everything is re-learned. A trustworthy pipeline must then report about zero effect. All tested recommendations passed (placebo effect 0.0 pp).
+
+All 11 true links not involving failure were found in **100%** of resamples. Links into *failure* are less stable: core temp → failure 75%, vibration → failure 90%, because failures are rare 0/1 events. So oven recommendations are honestly graded **Medium**, and the explanation says why.
+
+## CausalTwin vs ordinary ML
+A typical predictive-maintenance model (gradient-boosted trees on all sensors) is good at *predicting* failures. Used for decisions, though, it misleads (`eval/baseline.py`, `python -m scripts.eval_recommender`):
+
+| On 72 interventions, unseen week | CausalTwin | Ordinary ML "change one input" |
+|---|---|---|
+| Mean abs. error vs truth | **2.4 pp** | 13.8 pp |
+| Direction correct | **100%** | 27% |
+| Effect claimed for the decoy fan | **0 pp** | up to 7.2 pp |
+
+During the heater fault, the true effect of lowering the oven 6% is −32 pp. CausalTwin predicts −30 pp; ordinary ML predicts **+4 pp**, the wrong direction, because it holds core temperature frozen. In the correlation ranking, the decoy fan comes out level with the oven and above core temperature, the real direct cause of burnt batches.
+
+![Baseline vs causal](docs/baseline_vs_causal.png)
 
 ## Quick start
 ```bash
@@ -83,6 +118,7 @@ python -m ingest.loader                               # load + validate it
 python -m scripts.plot_week                           # docs/week_overview.png
 python -m scripts.run_discovery --benchmark           # discover graph + score vs truth
 python -m scripts.eval_whatif                         # what-if accuracy + dynamic graph
+python -m scripts.eval_recommender                    # recommender, confidence, ML baseline (~1-3 min)
 pytest                                                # run tests
 ```
 
@@ -94,10 +130,15 @@ discovery/pcmci_lite.py  time-lagged causal discovery (our PCMCI-style implement
 discovery/rolling.py dynamic graph: re-learn on a sliding window, track link changes
 scm/model.py         one equation per variable from its causes + hidden-fault detector
 scm/whatif.py        do() interventions, Monte Carlo futures, risk change + range
+recommend/search.py  smallest single / pair fix, or diagnosis + maintenance call
+explain/confidence.py edge stability, effect range, placebo test, High/Medium/Low
+explain/text.py      plain-English explanations
+eval/baseline.py     ordinary predictive-ML baseline (for comparison)
 eval/metrics.py      precision / recall / SHD / lag + sign accuracy vs. the true graph
 scripts/plot_week.py overview chart
 scripts/run_discovery.py run discovery, score it, draw the graph, benchmark seeds
 scripts/eval_whatif.py   what-if accuracy on an unseen week + dynamic graph chart
+scripts/eval_recommender.py recommender check in simulator, confidence, ML vs causal
 tests/               unit tests
 ```
 

@@ -150,20 +150,28 @@ class CausalModel:
         self.nodes: dict[str, NodeModel] = {}
         self.max_lag = 1
 
-    def fit(self, frame: pd.DataFrame) -> "CausalModel":
+    def fit(self, frame: pd.DataFrame, segments=None) -> "CausalModel":
+        """segments: optional piece id per row (stitched/bootstrapped data); rows whose
+        look-back crosses a join are skipped."""
         frame = frame[self.variables]
+        self.stats = {"mean": frame.mean(), "std": frame.std().replace(0, 1.0)}  # for diagnosis
         signs = {(l.cause, l.effect, l.lag): np.sign(l.strength) for l in self.graph.links}
         all_parents = {v: self.graph.parents(v) for v in self.variables}
         self.max_lag = max([lag for ps in all_parents.values() for _, lag in ps] + [1])
         start = self.max_lag
+        if segments is None:
+            keep = np.ones(len(frame) - start, dtype=bool)
+        else:
+            seg = np.asarray(segments)
+            keep = seg[start:] == seg[:len(frame) - start]
 
         for v in self.variables:
-            y = frame[v].to_numpy(float)[start:]
+            y = frame[v].to_numpy(float)[start:][keep]
             if v in self.binary_vars:
-                self.nodes[v] = self._fit_binary(v, frame, all_parents[v], signs, y, start)
+                self.nodes[v] = self._fit_binary(v, frame, all_parents[v], signs, y, start, keep)
                 continue
             parents = all_parents[v]
-            X = lagged_matrix(frame, parents, start)
+            X = lagged_matrix(frame, parents, start)[keep]
             design = np.column_stack([np.ones(len(y)), X])
             beta, *_ = np.linalg.lstsq(design, y, rcond=None)
             resid = y - design @ beta
@@ -175,13 +183,13 @@ class CausalModel:
                                       r2=float(1 - resid.var() / y.var()) if y.var() > 0 else 1.0)
         return self
 
-    def _fit_binary(self, v, frame, parents, signs, y, start) -> NodeModel:
+    def _fit_binary(self, v, frame, parents, signs, y, start, keep) -> NodeModel:
         parents = [(p, l) for p, l in parents if p != v]   # failures don't cause failures
         node = NodeModel(v, parents, "binary", intercept=float(y.mean()))
         if not parents or not 0 < y.mean() < 1:
             node.clf_kind = "constant"
             return node
-        X = lagged_matrix(frame, parents, start)
+        X = lagged_matrix(frame, parents, start)[keep]
         sgn = [signs.get((p, v, l), 0) for p, l in parents]
         kinds = ["noisy_or", "logistic", "boosted"] if self.failure_model == "auto" else [self.failure_model]
         if len(kinds) > 1:

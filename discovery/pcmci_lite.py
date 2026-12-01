@@ -134,7 +134,7 @@ class PCMCILite:
         self.min_effect = min_effect
 
     # -------------------------------------------------------------- data access
-    def _prepare(self, data: pd.DataFrame, variables):
+    def _prepare(self, data: pd.DataFrame, variables, segments=None):
         self.vars = list(variables) if variables is not None else list(data.columns)
         X = data[self.vars].to_numpy(dtype=float)
         if np.isnan(X).any():
@@ -145,12 +145,19 @@ class PCMCILite:
         self.T, self.N = self.X.shape
         # MCI looks back up to 2 * tau_max (parents of a lagged cause).
         self.start = 2 * self.tau_max
-        if self.T - self.start < 50:
+        # If the data is stitched from separate pieces (bootstrap), only keep rows whose
+        # whole look-back window lies inside one piece: never compare across a join.
+        if segments is None:
+            self.mask = slice(None)
+        else:
+            seg = np.asarray(segments)
+            self.mask = seg[self.start:] == seg[:self.T - self.start]
+        if len(self._series(0, 0)) < 50:
             raise ValueError("Not enough rows for this tau_max.")
 
     def _series(self, i: int, lag: int) -> np.ndarray:
         """Variable i shifted back by `lag`, aligned so row r means time start + r."""
-        return self.X[self.start - lag: self.T - lag, i]
+        return self.X[self.start - lag: self.T - lag, i][self.mask]
 
     def _matrix(self, nodes) -> np.ndarray | None:
         if not nodes:
@@ -177,8 +184,9 @@ class PCMCILite:
         return parents
 
     # -------------------------------------------------------------- step 2: MCI
-    def fit(self, data: pd.DataFrame, variables=None) -> CausalGraph:
-        self._prepare(data, variables)
+    def fit(self, data: pd.DataFrame, variables=None, segments=None) -> CausalGraph:
+        """segments: optional piece id per row (for stitched/bootstrapped data)."""
+        self._prepare(data, variables, segments)
         pc_parents = {j: self._pc1(j) for j in range(self.N)}
 
         rows = []
@@ -200,4 +208,4 @@ class PCMCILite:
                  for r in tests[tests["significant"]].itertuples()]
         named_pc = {self.vars[j]: [(self.vars[i], lag) for i, lag in ps] for j, ps in pc_parents.items()}
         return CausalGraph(self.vars, links, self.tau_max, self.alpha,
-                           self.T - self.start, named_pc, tests)
+                           len(self._series(0, 0)), named_pc, tests)

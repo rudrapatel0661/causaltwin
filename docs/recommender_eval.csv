@@ -1,0 +1,5 @@
+scenario,t0,expected,status,pred_risk_now,true_risk_now,maintenance_flag,hidden_flagged,negligible,action,pred_risk_after,TRUE_risk_after,confidence
+normal,1000,no action,no_action,0.014217045593463396,0.005670255288488541,False,-,"mixer_speed, fan_speed",,,,
+heater_drift,2500,lower oven,fix,0.35151585192430856,0.3631266456555478,False,oven_temp,fan_speed,oven_temp -8%,0.040743655423401005,0.03626703754474621,Medium
+dry_air,3600,lower oven or raise conveyor,fix,0.25220488820415965,0.3271904085494325,False,-,fan_speed,oven_temp -5%,0.04333640544114625,0.04417154670378826,Medium
+bearing_wear,8000,maintenance,partial,0.2507639881096889,0.3779656837903927,True,-,"mixer_speed, fan_speed",oven_temp -10% + conveyor_speed -15%,0.06712819050664061,0.08613825858102107,Medium
