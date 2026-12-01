@@ -1,0 +1,11 @@
+seed,precision,recall,f1,shd,lag_accuracy,sign_accuracy,decoy_causes_something,false_links,missed_links
+1,1.0,0.923,0.96,1,1.0,1.0,False,,vibration->failure
+2,1.0,1.0,1.0,0,1.0,1.0,False,,
+3,1.0,1.0,1.0,0,1.0,1.0,False,,
+4,1.0,0.923,0.96,1,1.0,1.0,False,,core_temp->failure
+5,1.0,1.0,1.0,0,1.0,1.0,False,,
+6,1.0,1.0,1.0,0,1.0,1.0,False,,
+7,0.929,1.0,0.963,1,1.0,1.0,False,grid_voltage->vibration,
+8,1.0,1.0,1.0,0,1.0,1.0,False,,
+9,1.0,0.923,0.96,1,1.0,1.0,False,,core_temp->failure
+10,1.0,1.0,1.0,0,1.0,1.0,False,,
