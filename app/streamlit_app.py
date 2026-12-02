@@ -26,6 +26,7 @@ from recommend.search import DEFAULT_LIMITS
 st.set_page_config(page_title="CausalTwin", page_icon="🏭", layout="wide")
 st.markdown(T.CSS, unsafe_allow_html=True)
 st.markdown(P.EXTRA_CSS, unsafe_allow_html=True)
+st.markdown(P.COLOR_CSS, unsafe_allow_html=True)
 
 
 def html(s: str):
@@ -167,7 +168,7 @@ with tabs[0]:
     fig = make_subplots(rows=rows, cols=1, shared_xaxes=True, vertical_spacing=0.035,
                         subplot_titles=[B.LABELS.get(v, v) for v in chosen] + ["Failed minutes"])
     for i, v in enumerate(chosen, start=1):
-        color = "#B58F00" if v == "fan_speed" else T.RED if v in S["abnormal"] else T.BLACK
+        color = T.RED if v in S["abnormal"] else T.STAGE.get(v, T.BLUE)
         fig.add_trace(go.Scatter(x=win.index, y=win[v], mode="lines", name=B.LABELS.get(v, v),
                                  line=dict(width=1.6, color=color)), row=i, col=1)
     fails = win[win["failure"] == 1]
@@ -228,7 +229,7 @@ with tabs[1]:
                          "Cause map in this 48-hour window", show_stability=False))
         key = ["core_temp→failure", "vibration→failure", "oven_temp→core_temp", "fan_speed→failure"]
         wide = B.edge_strength_over_time(TWIN, key)
-        colors = [T.RED, T.BLACK, T.BLUE, "#B58F00"]
+        colors = [T.ORANGE, T.PURPLE, T.TEAL, T.RED]
         f3 = go.Figure([go.Scatter(x=wide.index, y=wide[e], mode="lines+markers", name=e.replace("_", " "),
                                    line=dict(color=c, width=2, dash="dot" if e.startswith("fan") else "solid"),
                                    marker=dict(size=5)) for e, c in zip(key, colors)])
@@ -316,7 +317,7 @@ with tabs[3]:
                                T.GREEN if VF["risk_with"] <= target else "#B58F00")]))
     with right:
         f6 = go.Figure()
-        palette = {"oven_temp": T.BLUE, "conveyor_speed": T.BLACK, "mixer_speed": T.GREEN, "fan_speed": T.RED}
+        palette = {"oven_temp": T.ORANGE, "conveyor_speed": T.PURPLE, "mixer_speed": T.TEAL, "fan_speed": T.RED}
         for v, curve in rec.curves.items():
             f6.add_trace(go.Scatter(x=curve.change * 100, y=curve.risk * 100, mode="lines+markers",
                                     name=T.NAMES.get(v, v), line=dict(color=palette.get(v), width=2,
@@ -353,7 +354,7 @@ with tabs[4]:
     wf = E["whatif_eval.csv"]
     if wf is not None:
         with g1:
-            colors = {"normal": T.GREY, "heater_drift": T.RED, "dry_air": "#B58F00", "bearing_wear": T.BLACK}
+            colors = {"normal": T.SKY, "heater_drift": T.RED, "dry_air": T.ORANGE, "bearing_wear": T.PURPLE}
             f7 = go.Figure()
             for sc, g in wf.groupby("scenario"):
                 f7.add_trace(go.Scatter(x=g.true_change * 100, y=g.pred_change * 100, mode="markers",

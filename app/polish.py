@@ -11,7 +11,7 @@ from __future__ import annotations
 from html import escape
 from urllib.parse import quote
 
-from app.theme import BLACK, BLUE, EDGE, GREEN, GREY, PLATE, RED, SOFT, YELLOW, pct
+from app.theme import BLACK, BLUE, EDGE, GREEN, GREY, ORANGE, PLATE, PURPLE, RED, SKY, SOFT, TEAL, YELLOW, pct
 
 REPO_URL = "https://github.com/rudrapatel0661/causaltwin"
 
@@ -141,6 +141,96 @@ EXTRA_CSS = f"""
 </style>
 """
 
+COLOR_CSS = f"""
+<style>
+/* ---------- soft colour light behind the page ---------- */
+.stApp {{ background-color: #EEF1F6;
+        background-image: url("data:image/svg+xml,{_NOISE}"),
+          radial-gradient(38% 46% at 88% 6%, rgba(47,139,234,.30), transparent 70%),
+          radial-gradient(34% 40% at 6% 28%, rgba(15,163,163,.26), transparent 70%),
+          radial-gradient(36% 42% at 72% 58%, rgba(123,79,214,.20), transparent 70%),
+          radial-gradient(40% 40% at 18% 92%, rgba(242,195,0,.26), transparent 70%),
+          radial-gradient(30% 34% at 96% 96%, rgba(240,122,26,.22), transparent 70%);
+        background-attachment: fixed; }}
+[data-testid="stSidebar"] {{ background: linear-gradient(180deg, rgba(255,255,255,.80), rgba(232,240,252,.78)); }}
+[data-testid="stSidebar"] h3 {{ background: linear-gradient(90deg, {BLUE}, {PURPLE}); -webkit-background-clip: text;
+        background-clip: text; color: transparent !important; }}
+
+/* ---------- headline with a colour rule ---------- */
+.ct-h1 {{ color: #1B2333; }}
+.ct-h1::after {{ content: ""; display: block; width: 220px; height: 8px; border-radius: 6px; margin-top: 16px;
+        background: linear-gradient(90deg, {TEAL}, {BLUE}, {PURPLE}, {ORANGE}); }}
+
+/* ---------- candy-gloss proof cards ---------- */
+.ct-proof {{ background-color: var(--c1); background-image: {GLOSS}, linear-gradient(135deg, var(--c1), var(--c2));
+        border: none !important; color: #fff; box-shadow: 0 10px 26px -10px var(--c2), 0 3px 0 rgba(0,0,0,.10); }}
+.ct-proof .v {{ color: #fff !important; text-shadow: 0 2px 0 rgba(0,0,0,.15); font-size: 2.7rem; }}
+.ct-proof .l {{ color: rgba(255,255,255,.94); }}
+.ct-proof-tag {{ background: rgba(0,0,0,.22) !important; border: 1px solid rgba(255,255,255,.55) !important; color: #fff !important; }}
+
+/* ---------- section plates get a colour band ---------- */
+.stApp .mm-wrap {{ background-image: linear-gradient(90deg, {TEAL}, {BLUE}, {PURPLE}, {ORANGE}), {GLOSS};
+        background-size: 100% 6px, auto; background-repeat: no-repeat; padding-top: 16px; }}
+.stApp .ct-tankcard {{ background-image: linear-gradient(90deg, {RED}, {ORANGE}), {GLOSS};
+        background-size: 100% 6px, auto; background-repeat: no-repeat; }}
+
+/* ---------- cause chain in warm colour ---------- */
+.ct-why h2 {{ color: #1B2333; }}
+.stApp .ct-sign:not(.caution):not(.stop):not(.safe) {{ background-image: {GLOSS}, linear-gradient(160deg, #FFFFFF, #FFE8DC);
+        border-color: {ORANGE}; }}
+.ct-arrow {{ background: repeating-linear-gradient(90deg, {ORANGE} 0 12px, transparent 12px 18px); }}
+.ct-arrow::after {{ border-left-color: {RED} !important; }}
+.stApp .ct-sign.stop {{ background-image: {GLOSS}, linear-gradient(150deg, #E5243E, #A20D27); }}
+.stApp .ct-sign.caution {{ background-image: {GLOSS}, linear-gradient(150deg, #FFD43B, #F2B200); }}
+.stApp .ct-sign.safe {{ background-image: {GLOSS}, linear-gradient(150deg, #2DA866, #17693F); }}
+
+/* ---------- the fix as a bright glossy sign ---------- */
+.stApp .ct-must {{ background-image: {GLOSS}, linear-gradient(120deg, #2F8BEA, #1F5AA6 55%, #5B3FC4);
+        border: none; color: #fff; box-shadow: 0 14px 30px -12px rgba(31,90,166,.75), 0 3px 0 rgba(0,0,0,.12); }}
+.stApp .ct-must .t, .stApp .ct-must .s {{ color: #fff !important; }}
+.stApp .ct-must .ct-mcirc {{ background: #fff; color: {BLUE}; box-shadow: 0 0 0 6px rgba(255,255,255,.25); }}
+.stApp .ct-must.warn {{ background-image: {GLOSS}, linear-gradient(120deg, #FFC93C, #F28C18); color: #1B2333;
+        box-shadow: 0 14px 30px -12px rgba(240,122,26,.75); }}
+.stApp .ct-must.warn .t, .stApp .ct-must.warn .s {{ color: #1B2333 !important; }}
+.stApp .ct-must.warn .ct-mcirc {{ background: #1B2333; color: #FFC93C; }}
+.stApp .ct-must.ok {{ background-image: {GLOSS}, linear-gradient(120deg, #34C07A, #17693F); box-shadow: 0 14px 30px -12px rgba(30,123,74,.7); }}
+.stApp .ct-must.ok .ct-mcirc {{ color: {GREEN}; }}
+
+/* ---------- readouts with colour ---------- */
+.ct-readouts .ct-cell {{ border: none !important; border-left: 7px solid var(--acc, {BLUE}) !important;
+        background-image: {GLOSS}, linear-gradient(90deg, color-mix(in srgb, var(--acc, {BLUE}) 10%, #fff), #fff 60%) !important; }}
+.ct-readouts .ct-cell:nth-child(1) {{ --acc: {PURPLE}; }} .ct-readouts .ct-cell:nth-child(2) {{ --acc: {ORANGE}; }}
+.ct-readouts .ct-cell:nth-child(3) {{ --acc: {TEAL}; }}
+.ct-readouts .ct-cell .b {{ color: var(--acc) !important; }}
+
+/* ---------- tabs, buttons, footer ---------- */
+[data-baseweb="tab"][aria-selected="true"] {{ background-image: {GLOSS}, linear-gradient(120deg, {BLUE}, {PURPLE}) !important;
+        border-color: transparent !important; box-shadow: 0 8px 18px -8px {PURPLE}; }}
+[data-baseweb="tab"]:not([aria-selected="true"]):hover {{ border-color: {SKY}; }}
+.stButton > button {{ background-image: {GLOSS}, linear-gradient(120deg, #2F8BEA, #1F5AA6 60%, #5B3FC4); border: none; }}
+.ct-foot {{ background: linear-gradient(120deg, #1F5AA6, #5B3FC4 55%, #0FA3A3) !important; }}
+.ct-hazline {{ background: linear-gradient(90deg, {TEAL}, {BLUE}, {PURPLE}, {ORANGE}, {YELLOW}); height: 6px; }}
+.ct-gh {{ background-image: {GLOSS}, linear-gradient(120deg, #2F8BEA, #5B3FC4) !important; box-shadow: 0 3px 0 #3B2A8A; }}
+/* ---------- extra colour (final pass) ---------- */
+[data-testid="stSidebar"] {{ background: linear-gradient(180deg, #DDF0FF 0%, #ECE6FF 48%, #D9F7EA 100%) !important; }}
+.ct-h1 {{ background: linear-gradient(100deg, #1F4FA8 0%, #6A3FD0 42%, #D9480F 100%); -webkit-background-clip: text;
+        background-clip: text; color: transparent !important; }}
+.ct-why h2, .mm-head h3 {{ background: linear-gradient(90deg, #1F4FA8, #7B4FD6); -webkit-background-clip: text;
+        background-clip: text; color: transparent !important; }}
+.stApp .mm-wrap {{ background-image: linear-gradient(90deg, {TEAL}, {BLUE}, {PURPLE}, {ORANGE}), {GLOSS},
+        linear-gradient(135deg, #EAFBFB 0%, #F3F0FF 50%, #FFF4EA 100%);
+        background-size: 100% 6px, auto, auto; background-repeat: no-repeat; }}
+[data-baseweb="tab"]:nth-child(1):not([aria-selected="true"]) {{ background-color: #CFF6F1; border-color: #5ED8CC; }}
+[data-baseweb="tab"]:nth-child(2):not([aria-selected="true"]) {{ background-color: #ECE6FF; border-color: #B9A4F5; }}
+[data-baseweb="tab"]:nth-child(3):not([aria-selected="true"]) {{ background-color: #FFE8D6; border-color: #F6AE74; }}
+[data-baseweb="tab"]:nth-child(4):not([aria-selected="true"]) {{ background-color: #DCEBFF; border-color: #8DB8F2; }}
+[data-baseweb="tab"]:nth-child(5):not([aria-selected="true"]) {{ background-color: #DCF6E5; border-color: #87D9A8; }}
+.ct-nav {{ background-image: {GLOSS}, linear-gradient(90deg, rgba(15,163,163,.10), rgba(47,139,234,.10), rgba(123,79,214,.10), rgba(240,122,26,.10)) !important; }}
+.ct-tankcard {{ background-color: #FFF6F2 !important; }}
+.ct-readouts .ct-cell {{ background-image: {GLOSS}, linear-gradient(90deg, color-mix(in srgb, var(--acc, {BLUE}) 18%, #fff), #fff 75%) !important; }}
+</style>
+"""
+
 LOGO = (f"<svg width='42' height='42' viewBox='0 0 42 42' aria-hidden='true'><rect x='2' y='2' width='38' height='38' rx='9' "
         f"fill='{YELLOW}' stroke='{EDGE}' stroke-width='2'/><circle cx='13' cy='26' r='6' fill='{BLACK}'/>"
         f"<circle cx='30' cy='14' r='6' fill='{RED}' stroke='{BLACK}' stroke-width='2.5'/>"
@@ -173,10 +263,14 @@ def navbar(now, risk: float, target: float) -> str:
             f"<a class='ct-gh' href='{REPO_URL}' target='_blank' rel='noopener'>{GH_ICON}Code</a></div></nav>")
 
 
+CARD_COLORS = [("#2F8BEA", "#1F4FA8"), ("#14B8A6", "#0B7A78"), ("#8B5CF6", "#5B32C2"), ("#FB923C", "#E0560E")]
+
+
 def landing(stats: list[tuple[str, str, str, str]]) -> str:
     """stats: (tag, value, label, colour)."""
     cards = "".join(
-        f"<div class='ct-proof' style='animation-delay:{0.15 + 0.12 * i:.2f}s;--acc:{tc}'>"
+        f"<div class='ct-proof' style='animation-delay:{0.15 + 0.12 * i:.2f}s;--acc:{tc};"
+        f"--c1:{CARD_COLORS[i % 4][0]};--c2:{CARD_COLORS[i % 4][1]}'>"
         f"<span class='ct-proof-tag' style='background-color:{tc}'>{escape(tag)}</span>"
         f"<div class='v'>{escape(v)}</div><div class='l'>{escape(lbl)}</div></div>"
         for i, (tag, v, lbl, tc) in enumerate(stats))

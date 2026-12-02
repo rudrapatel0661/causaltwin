@@ -13,7 +13,8 @@ from __future__ import annotations
 import math
 from html import escape
 
-from app.theme import BLACK, BLUE, EDGE, GREEN, GREY, NAMES, PLATE, RED, SOFT, UNITS, YELLOW, pct
+from app.theme import (BLACK, BLUE, EDGE, GREEN, GREY, NAMES, ORANGE, PLATE, PURPLE, RED, SOFT, STAGE, TEAL,
+                       UNITS, YELLOW, pct)
 
 DARK_YELLOW = "#B58F00"
 BISCUIT, BURNT = "#E2A54A", "#3B1A0C"
@@ -87,8 +88,10 @@ def _tag(var, x, y, value, state, extra=""):
     unit = UNITS.get(var, "")
     out = [f"<rect x='{x}' y='{y}' width='{TAG_W}' height='{TAG_H}' rx='9' fill='{fill}' stroke='{stroke}' stroke-width='{sw}'/>",
            f"<rect x='{x + 3}' y='{y + 3}' width='{TAG_W - 6}' height='{TAG_H / 2 - 3}' rx='7' fill='rgba(255,255,255,.45)'/>",
-           f"<text class='lab' x='{x + 12}' y='{y + 20}'>{escape(NAMES.get(var, var))}</text>",
-           f"<text class='val' x='{x + 12}' y='{y + 52}'>{_fmt(var, value)}</text>",
+           (f"<rect x='{x + 2}' y='{y + 2}' width='7' height='{TAG_H - 4}' rx='3.5' fill='{STAGE.get(var, GREY)}'/>"
+            if state in ("normal", "decoy") else ""),
+           f"<text class='lab' x='{x + 15}' y='{y + 20}'>{escape(NAMES.get(var, var))}</text>",
+           f"<text class='val' x='{x + 15}' y='{y + 52}'>{_fmt(var, value)}</text>",
            f"<text class='sm' x='{x + TAG_W - 12}' y='{y + 51}' text-anchor='end'>{escape(unit)}</text>"]
     if state == "decoy":
         cx, cy = x + TAG_W - 20, y + 20
@@ -141,7 +144,8 @@ def mimic(status: dict, chain: dict, rec, decoys: list[dict], target: float) -> 
                  f"stroke='{color}' stroke-width='{width}' {dash}/><circle cx='{ax}' cy='{ay}' r='4' fill='{color}'/>")
 
     # --- mixer
-    s.append(f"<rect x='60' y='112' width='110' height='120' rx='14' fill='#E9E5DC' stroke='{EDGE}' stroke-width='3'/>")
+    s.append(f"<rect x='60' y='112' width='110' height='120' rx='14' fill='#CCF1EE' stroke='{TEAL}' stroke-width='3'/>"
+             "<rect x='64' y='116' width='102' height='50' rx='11' fill='rgba(255,255,255,.55)'/>")
     s.append(f"<g class='rot slow'><line x1='88' y1='162' x2='142' y2='162' stroke='{EDGE}' stroke-width='5'/>"
              f"<line x1='115' y1='135' x2='115' y2='189' stroke='{EDGE}' stroke-width='5'/></g>")
     s.append(f"<circle cx='115' cy='162' r='7' fill='{BLACK}'/>")
@@ -151,7 +155,7 @@ def mimic(status: dict, chain: dict, rec, decoys: list[dict], target: float) -> 
     s.append("<text class='eq' x='115' y='224' text-anchor='middle'>MIXER</text>")
 
     # --- conveyor belt + rollers
-    s.append(f"<rect x='205' y='248' width='860' height='16' rx='8' fill='#CFCBC2' stroke='{EDGE}' stroke-width='3'/>")
+    s.append(f"<rect x='205' y='248' width='860' height='16' rx='8' fill='#C9D6EA' stroke='#5C6F8F' stroke-width='3'/>")
     s.append(f"<line class='belt' x1='213' y1='248' x2='1057' y2='248' stroke='{EDGE}' stroke-width='3'/>")
     for x in (215, 1055):
         s.append(f"<circle cx='{x}' cy='256' r='13' fill='{PLATE}' stroke='{EDGE}' stroke-width='3'/>"
@@ -190,7 +194,7 @@ def mimic(status: dict, chain: dict, rec, decoys: list[dict], target: float) -> 
     s.append(f"<line x1='872' y1='200' x2='872' y2='236' stroke='{EDGE}' stroke-width='3'/><circle cx='872' cy='198' r='6' fill='{BLACK}'/>")
 
     # --- exhaust fan + duct on the oven roof
-    s.append(f"<rect x='734' y='108' width='18' height='14' fill='#E9E5DC' stroke='{EDGE}' stroke-width='3'/>")
+    s.append(f"<rect x='734' y='108' width='18' height='14' fill='#FFE3CC' stroke='{ORANGE}' stroke-width='3'/>")
     s.append(f"<circle cx='743' cy='100' r='16' fill='{PLATE}' stroke='{EDGE}' stroke-width='3.5'/>")
     blades = "".join(f"<path d='M743 100 L{743 + 12 * math.cos(a):.1f} {100 + 12 * math.sin(a):.1f} "
                      f"L{743 + 12 * math.cos(a + .6):.1f} {100 + 12 * math.sin(a + .6):.1f} z' fill='{BLACK}'/>"
@@ -319,8 +323,10 @@ def cause_map(edges, roles: dict, variables: list[str], title: str, show_stabili
             body = f"<rect x='{x}' y='{y}' width='{NODE_W}' height='{NODE_H}' rx='10' fill='{RED}' stroke='#8E0B20' stroke-width='3'/>"
             tc, sub = "#fff", "outcome"
         else:
-            stripe = {"setting": BLUE, "setting, no path to failure": RED}.get(role, GREY)
-            body = (f"<rect x='{x}' y='{y}' width='{NODE_W}' height='{NODE_H}' rx='10' fill='#fff' "
+            stripe = {"setting": BLUE, "setting, no path to failure": RED}.get(role, STAGE.get(v, GREY))
+            tint = {"setting": "#E3EEFF", "setting, no path to failure": "#FFFFFF"}.get(
+                role, {TEAL: "#D8F5F2", ORANGE: "#FFE8D6", PURPLE: "#ECE4FD"}.get(STAGE.get(v), "#F2F2F2"))
+            body = (f"<rect x='{x}' y='{y}' width='{NODE_W}' height='{NODE_H}' rx='10' fill='{tint}' "
                     f"stroke='#9AA0A8' stroke-width='2'/><rect x='{x + 3}' y='{y + 3}' width='10' height='{NODE_H - 6}' rx='4' fill='{stripe}'/>")
             tc = BLACK
             sub = {"setting": "setting you can change", "setting, no path to failure": "no path to failure"}.get(role, "sensor / outside")

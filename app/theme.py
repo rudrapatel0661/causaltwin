@@ -17,7 +17,12 @@ from html import escape
 FLOOR, PLATE, BLACK, GREY = "#E7E4DE", "#FBFAF7", "#1F2328", "#5E636B"
 EDGE, SOFT = "#4A5059", "#CFC9BE"   # graphite outline, soft plate rule
 RED, YELLOW, BLUE, GREEN = "#C8102E", "#F2C300", "#1F5AA6", "#1E7B4A"
-LINE = "#D9D4CB"            # chart grid / quiet rules
+LINE = "#D9D4CB"
+# stage colours: which part of the line a signal belongs to (decoration, not status)
+TEAL, ORANGE, PURPLE, SKY = "#0FA3A3", "#F07A1A", "#7B4FD6", "#2F8BEA"
+STAGE = {"humidity": TEAL, "mixer_speed": TEAL, "dough_moisture": TEAL, "recipe_B": TEAL,
+         "oven_temp": ORANGE, "fan_speed": ORANGE, "core_temp": ORANGE, "conveyor_speed": PURPLE,
+         "grid_voltage": PURPLE, "motor_current": PURPLE, "vibration": PURPLE}            # chart grid / quiet rules
 # semantic aliases used by the app
 INK, MUTED = BLACK, GREY
 FIX, FAIL, DECOY, SENSOR, CAUTION, SAFE = BLUE, RED, RED, GREY, YELLOW, GREEN
