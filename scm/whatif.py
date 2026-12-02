@@ -29,6 +29,7 @@ class RolloutResult:
     risk_per_rollout: np.ndarray    # (n_rollouts,)
     risk_curve: np.ndarray          # (horizon,) mean failure prob per minute
     means: dict                     # var -> mean value over horizon (all rollouts)
+    paths: dict | None = None       # var -> (horizon,) mean value per minute
 
 
 class WhatIfEngine:
@@ -89,7 +90,8 @@ class WhatIfEngine:
                 actual[v][:, k] = value
 
         means = {v: float(actual[v][:, L:].mean()) for v in m.variables}
-        return RolloutResult(float(risk.mean()), risk.mean(axis=1), risk.mean(axis=0), means)
+        paths = {v: actual[v][:, L:].mean(axis=0) for v in m.variables}
+        return RolloutResult(float(risk.mean()), risk.mean(axis=1), risk.mean(axis=0), means, paths)
 
     def effect(self, history: pd.DataFrame, do: dict) -> dict:
         """Compare the plant with and without `do`. Includes an 80% interval for the
@@ -107,4 +109,6 @@ class WhatIfEngine:
             "downstream": {v: new.means[v] - base.means[v] for v in self.m.variables},
             "curve_without": base.risk_curve,
             "curve_with": new.risk_curve,
+            "paths_without": base.paths,
+            "paths_with": new.paths,
         }

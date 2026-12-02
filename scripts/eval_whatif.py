@@ -144,6 +144,8 @@ def main():
           f"mean precision {per_window.precision.mean():.2f}, recall {per_window.recall.mean():.2f} | "
           f"fan->failure found in {int((wide.get('fan_speed->failure', pd.Series([0])) != 0).sum())} windows")
     plot_dynamic(wide, per_window, train.frame.index[0], "docs/dynamic_graph.png")
+    history.to_csv("docs/rolling_history.csv", index=False)      # used by the dashboard
+    per_window.to_csv("docs/rolling_scores.csv", index=False)
     print("Saved docs/whatif_eval.csv, docs/whatif_accuracy.png, docs/dynamic_graph.png")
 
 

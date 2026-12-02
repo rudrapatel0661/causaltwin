@@ -6,7 +6,27 @@ Most factory AI says *"high chance of failure."* CausalTwin aims to say *"Lower 
 
 It is a **causal digital twin**: it learns cause-and-effect links from sensor and event data, simulates what-if interventions, and recommends the smallest change that prevents a failure, with a confidence score.
 
-> **Status: Day 4 of 6.** The full causal engine is done: simulator, loader, discovery, dynamic graph, what-if engine, recommender, confidence layer, explanations and the ordinary-ML baseline. The dashboard is next.
+> **Status: Day 5 of 6.** The full causal engine and the interactive dashboard are done.
+
+## Try the dashboard
+```bash
+streamlit run app/streamlit_app.py
+```
+The twin **learns from last week** (simulated 1–7 Nov), then watches **this week** (8–14 Nov), data it has never seen, as if live. Pick a moment (normal running, heater fault, dry air, bearing wear, or any minute).
+
+The page opens like a product site: a navigation bar with a live status light, a landing section with four proof points computed by the evaluation scripts (causes found, what-if error vs ordinary ML, direction accuracy, decoy test), and then a **live mimic of biscuit line 1**, like a plant control-room screen: mixer, conveyor with biscuits moving, tunnel oven with its exhaust fan, motor, power feed and the QC station. Every sensor has a tag plate with its live value, and the twin's answer is drawn on the machines: the cause path in red, an unmeasured cause in yellow, the decoy with a prohibition sign, the fix as a blue "change −8%" tag, and biscuits leaving the oven burnt in proportion to the predicted failure rate.
+
+Below it, the page answers **"Why is it failing?"** with a cause chain traced back from failure along the learned map. For example: unmeasured fault → oven temp 193 °C → core temp 100 °C → failure 35%, with the exhaust fan marked by a prohibition sign as **not a cause** and the smallest fix underneath as a blue mandatory-action sign. The look is factory safety signage, and colour follows the ISO 7010 meanings every plant worker already knows: **red = stop / failure, yellow = caution / unmeasured cause, blue = mandatory action (the fix), green = safe**. Hazard stripes appear only while the line is failing. Plates have an enamel-sign gloss, the failure rate is shown as a glass tank of liquid with a moving surface, red cause lines flow toward the failure, and sections rise in on load. All motion stops when the viewer's system asks for reduced motion.
+
+| Tab | What you see |
+|---|---|
+| Live line | Sensors, event log, failures, hidden-cause alerts, 30-minute risk forecast |
+| Cause map | The learned cause-and-effect map drawn as sign plates, with delays and stability; replay how it changed over the week |
+| What-if | Sliders for oven, conveyor, mixer and fan: CausalTwin's prediction vs ordinary ML (vs the true answer, if revealed) |
+| Fix | Smallest fix in plain English, risk-vs-change curves, confidence checks on demand, verification in the simulator |
+| Evidence | Every accuracy number and chart from the evaluation scripts |
+
+**"Show the simulator's true answers"** in the sidebar shows the true answer next to every prediction. That's only possible because the plant is simulated, and it's how you can check the twin yourself.
 
 ## Who it is for
 Maintenance engineers, process engineers and shift supervisors in small and mid-sized food factories. Plant owners also gain, through less downtime and fewer wasted batches.
@@ -122,6 +142,10 @@ python -m scripts.eval_recommender                    # recommender, confidence,
 pytest                                                # run tests
 ```
 
+## Deploy
+- **Streamlit Community Cloud:** New app → this repo → main file `app/streamlit_app.py` → Advanced settings: Python 3.11. The app learns the twin at start-up (about 10 s) and reads precomputed stability and rolling-graph results from `docs/*.csv`.
+- **Docker:** `docker build -t causaltwin .` then `docker run -p 8501:8501 causaltwin`.
+
 ## Project structure
 ```
 sim/factory.py       ground-truth plant simulator + true what-if rollouts
@@ -139,6 +163,11 @@ scripts/plot_week.py overview chart
 scripts/run_discovery.py run discovery, score it, draw the graph, benchmark seeds
 scripts/eval_whatif.py   what-if accuracy on an unseen week + dynamic graph chart
 scripts/eval_recommender.py recommender check in simulator, confidence, ML vs causal
+app/backend.py       all dashboard computations (no UI code, unit-tested)
+app/theme.py         safety-signage visual identity: colours, type, cause chain, sign plates
+app/svg.py           hand-drawn SVG: the live line mimic and the cause map
+app/polish.py        website frame and finish: navbar, landing proof points, liquid tank, gloss, motion, footer
+app/streamlit_app.py the 5-tab dashboard
 tests/               unit tests
 ```
 
