@@ -298,11 +298,13 @@ def style(fig, height: int = 320, title: str | None = None, legend: bool = True)
         title=dict(text=title.upper() if title else None,
                    font=dict(family="Anton, Arial Narrow, sans-serif", size=19, color=BLACK),
                    x=0.01, xanchor="left") if title else None,
-        margin=dict(l=10, r=10, t=52 if title else 12, b=10), showlegend=legend,
+        margin=dict(l=14, r=14, t=56 if title else 14, b=12), showlegend=legend,
         legend=dict(bgcolor="rgba(0,0,0,0)", font=dict(color=BLACK), orientation="h", y=-0.18),
         colorway=[BLUE, RED, "#B58F00", BLACK, GREEN, GREY],
         hoverlabel=dict(bgcolor="#fff", bordercolor=SOFT, font=dict(color=BLACK, family="Fira Sans")),
     )
-    fig.update_xaxes(gridcolor="#ECE8E1", zerolinecolor=LINE, linecolor=SOFT, tickfont=dict(color=GREY))
-    fig.update_yaxes(gridcolor="#ECE8E1", zerolinecolor=LINE, linecolor=SOFT, tickfont=dict(color=GREY))
+    fig.update_xaxes(gridcolor="#ECE8E1", zerolinecolor=LINE, linecolor=SOFT, tickfont=dict(color=GREY), automargin=True,
+                     title_standoff=12)
+    fig.update_yaxes(gridcolor="#ECE8E1", zerolinecolor=LINE, linecolor=SOFT, tickfont=dict(color=GREY), automargin=True,
+                     title_standoff=10)
     return fig

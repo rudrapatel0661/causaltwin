@@ -2,6 +2,8 @@
 
 **SNH'26 (SpectoV National Hackathon) · AI track · Challenge SNH-AI-01**
 
+**Live demo: https://causaltwin-snh26.streamlit.app/**
+
 Most factory AI says *"high chance of failure."* CausalTwin aims to say *"Lower oven temperature by 5% and failure risk drops sharply. Turning down the exhaust fan does nothing."*
 
 It is a **causal digital twin**: it learns cause-and-effect links from sensor and event data, simulates what-if interventions, and recommends the smallest change that prevents a failure, with a confidence score.
