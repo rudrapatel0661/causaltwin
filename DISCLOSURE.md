@@ -5,5 +5,5 @@
 - **Modelling choices:** the failure model can be a noisy-OR (each cause acts as an independent failure mechanism), a standard causal-modelling assumption. It is chosen by cross-validation against logistic and boosted-tree alternatives. Note that the simulator's failure rule also has this "burn OR trip" shape, so this choice suits the demo plant; on a real plant, the cross-validation would decide.
 - **Libraries:** NumPy, pandas, SciPy, scikit-learn, NetworkX, Streamlit, Plotly, Matplotlib, pytest.
 - **Design assets:** the dashboard uses the Anton and Fira Sans typefaces, loaded from Google Fonts (SIL Open Font License). The colours follow the ISO 7010 safety-sign colour meanings; the signage-style layout and cause-chain component (`app/theme.py`) were designed for this project.
-- **AI assistance:** Claude (Anthropic) was used for design discussion, code drafting and review. All code was run, tested and modified by me, and I can explain every module.
+- **AI assistance:** Claude (Anthropic) drafted most of the code, tests and dashboard design, working from my requirements and our design discussions. I ran and tested every module on my own machine, reviewed the results, chose the design direction, and can explain how each part works.
 - **Timeline:** design planning on 29–30 Nov 2026 (no code). All code written during the official build phase, 1–6 Dec 2026.

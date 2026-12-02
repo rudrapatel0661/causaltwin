@@ -6,7 +6,24 @@ Most factory AI says *"high chance of failure."* CausalTwin aims to say *"Lower 
 
 It is a **causal digital twin**: it learns cause-and-effect links from sensor and event data, simulates what-if interventions, and recommends the smallest change that prevents a failure, with a confidence score.
 
-> **Status: Day 5 of 6.** The full causal engine and the interactive dashboard are done.
+> **Status: complete.** Causal discovery, dynamic graph, what-if simulator, smallest-fix recommender, confidence layer and the interactive dashboard are built, tested (43 tests) and evaluated against ground truth.
+
+## Architecture
+```mermaid
+flowchart LR
+  A["Sensors + event log (CSV)"] --> B["ingest/loader: clean, align, encode events"]
+  B --> C["discovery/pcmci_lite: causal graph"]
+  C --> D["discovery/rolling: dynamic graph"]
+  C --> E["scm/model: one equation per variable + hidden-fault detector"]
+  E --> F["scm/whatif: do-interventions, Monte Carlo futures"]
+  F --> G["recommend/search: smallest fix or maintenance call"]
+  G --> H["explain: confidence checks + plain English"]
+  D --> I["app: Streamlit dashboard"]
+  H --> I
+  S["sim/factory: simulated plant with known true causes"] -. "scores" .-> C
+  S -. "scores" .-> F
+  S -. "verifies fixes" .-> G
+```
 
 ## Try the dashboard
 ```bash

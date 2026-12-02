@@ -80,7 +80,9 @@ EXTRA_CSS = f"""
 .ct-live i {{ width: 10px; height: 10px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor;
         animation: ct-ping 1.6s ease-out infinite; }}
 @keyframes ct-ping {{ 0% {{ box-shadow: 0 0 0 0 currentColor; }} 100% {{ box-shadow: 0 0 0 9px transparent; }} }}
-.ct-clock2 {{ font-family: 'Anton','Arial Narrow',sans-serif; font-size: 1.25rem; letter-spacing: .02em; }}
+.ct-clock2 {{ font-family: 'Anton','Arial Narrow',sans-serif; font-size: 1.25rem; letter-spacing: .02em; display: inline-flex;
+        flex-direction: column; line-height: 1.05; }}
+.ct-clock2 small {{ font-family: 'Fira Sans', sans-serif; font-size: .68rem; font-weight: 700; color: {GREY}; letter-spacing: 0; }}
 .ct-badge {{ background: {YELLOW}; color: {BLACK}; font-weight: 800; font-size: .82rem; padding: 5px 10px; border-radius: 6px;
         background-image: {GLOSS}; }}
 .ct-gh {{ display:inline-flex; align-items:center; gap: 8px; color: #fff !important; background-color: {BLUE};
@@ -165,7 +167,8 @@ def navbar(now, risk: float, target: float) -> str:
     return (f"<nav class='ct-nav ct-rise'><div class='ct-brand'>{LOGO}<span class='w'>CAUSALTWIN</span>"
             f"<span class='p'>Biscuit line 1, digital twin</span></div><div class='ct-navr'>"
             f"<span class='ct-live' style='color:{color}'><i></i>{live}</span>"
-            f"<span class='ct-clock2'>{now:%a %d %b, %H:%M}</span>"
+            f"<span class='ct-clock2' title='Time inside the simulated week the twin is watching'>"
+            f"<small>Simulated time</small>{now:%a %d %b, %H:%M}</span>"
             f"<span class='ct-badge'>SNH'26 AI track</span>"
             f"<a class='ct-gh' href='{REPO_URL}' target='_blank' rel='noopener'>{GH_ICON}Code</a></div></nav>")
 
@@ -180,7 +183,7 @@ def landing(stats: list[tuple[str, str, str, str]]) -> str:
     return ("<section class='ct-land'><div class='ct-rise'><h1 class='ct-h1'>FIND WHY THE LINE FAILS.<br>"
             "FIX THE CAUSE,<br>NOT THE SYMPTOM.</h1><p class='ct-lead'>CausalTwin learns cause and effect from a "
             "factory's own sensor data, tests changes on a digital twin before anyone touches the real line, and "
-            "recommends the smallest fix that works. Every claim on this page is checked against the true answer.</p>"
+            "recommends the smallest fix that works. Its accuracy is measured against the simulator's true answers.</p>"
             f"</div><div class='ct-proofs'>{cards}</div></section>")
 
 
@@ -226,7 +229,8 @@ def footer() -> str:
     return ("<div class='ct-hazline'></div><footer class='ct-foot'><div><b>CausalTwin</b>. Built for SNH'26, the SpectoV "
             "National Hackathon, challenge SNH-AI-01 (AI track).<br>All plant data is simulated by "
             "<code>sim/factory.py</code>, so every prediction can be checked against the true answer. Every number on "
-            "this page is computed live.</div><div>"
+            "this page is computed by the project's code: live by the twin, or by the evaluation scripts in "
+            "<code>scripts/</code> (results in <code>docs/</code>).</div><div>"
             f"<a href='{REPO_URL}' target='_blank' rel='noopener'>Source code</a><br>"
             f"<a href='{REPO_URL}/blob/main/DISCLOSURE.md' target='_blank' rel='noopener'>Tools and data disclosure</a>"
             "</div></footer>")
